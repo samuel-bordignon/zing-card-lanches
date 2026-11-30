@@ -1,3 +1,17 @@
+"""
+Estruturas de dados utilizadas no Jogo de Cartas.
+
+Responsável técnico: Samuel
+Evolução incremental sobre o arquivo base data_structures.py da disciplina:
+- Correção de bug em Queue.peek(): retornava self._data[-1] (fim da fila) em vez
+  de self._data[0] (início da fila, conforme comportamento FIFO).
+- Correção de bug em CircularQueue.dequeue(): capturava OverflowError em vez de
+  IndexError ao tentar desenfileirar de uma fila circular vazia.
+- Adição de capacidade máxima opcional em PriorityQueue (para suportar o limite
+  de 5 cartas no campo de batalha), além de métodos auxiliares (__len__, to_list)
+  e peek() em CircularQueue.
+"""
+
 from typing import List, Optional, Any
 
 
@@ -29,6 +43,13 @@ class Stack:
     def is_empty(self) -> bool:
         return len(self._data) == 0
 
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def to_list(self) -> List[Any]:
+        """Retorna uma cópia da pilha (da base para o topo) para leitura."""
+        return list(self._data)
+
 
 class Queue:
     def __init__(self):
@@ -50,13 +71,18 @@ class Queue:
         try:
             if not self._data:
                 raise IndexError("Peek from empty queue")
-            return self._data[-1]
+            # Correção incremental: em uma Fila (FIFO), o próximo elemento a sair
+            # está no início (índice 0), e não no fim (-1).
+            return self._data[0]
         except IndexError as e:
             print(e)
         return None
 
     def is_empty(self) -> bool:
         return len(self._data) == 0
+
+    def __len__(self) -> int:
+        return len(self._data)
 
 
 class CircularQueue:
@@ -86,7 +112,18 @@ class CircularQueue:
             self._head = (self._head + 1) % self._capacity
             self._count -= 1
             return item
-        except OverflowError as e:
+        except IndexError as e:
+            # Correção incremental: antes capturava OverflowError, deixando
+            # o IndexError escapar sem tratamento quando a fila estava vazia.
+            print(e)
+        return None
+
+    def peek(self) -> Any:
+        try:
+            if self._count == 0:
+                raise IndexError("Peek from empty CircularQueue")
+            return self._data[self._head]
+        except IndexError as e:
             print(e)
         return None
 
@@ -96,36 +133,45 @@ class CircularQueue:
     def is_full(self) -> bool:
         return self._count == self._capacity
 
+    def __len__(self) -> int:
+        return self._count
+
 
 class ElementPriority:
+    def __init__(self, data: Any, priority: Any):
+        self._data: Any = data
+        self._priority: Any = priority
 
-    def __init__(self, data, priority):
-        self._data: List[Any] = data
-        self._priority = priority
-
-    def get_priority(self):
+    def get_priority(self) -> Any:
         return self._priority
 
-    def get_data(self):
+    def get_data(self) -> Any:
         return self._data
 
-    def set_priority(self, new_priority):
+    def set_priority(self, new_priority: Any) -> None:
         self._priority = new_priority
 
-    def set_data(self, new_data):
+    def set_data(self, new_data: Any) -> None:
         self._data = new_data
 
 
 class PriorityQueue:
-    def __init__(self):
+    def __init__(self, capacity: Optional[int] = None):
         self._data: List[ElementPriority] = []
+        self._capacity: Optional[int] = capacity
 
-    def enqueue(self, element, priority):
+    def enqueue(self, element: Any, priority: Any) -> None:
+        if self.is_full():
+            raise OverflowError("PriorityQueue is full")
         element_priority = ElementPriority(element, priority)
         index_to_insert = self._get_priority_index(element_priority)
-        self._data = self._data[:index_to_insert] + [element_priority] + self._data[index_to_insert:]
+        self._data = (
+            self._data[:index_to_insert]
+            + [element_priority]
+            + self._data[index_to_insert:]
+        )
 
-    def _get_priority_index(self, element: ElementPriority):
+    def _get_priority_index(self, element: ElementPriority) -> int:
         index_to_insert = 0
         for data in self._data:
             if element.get_priority() > data.get_priority():
@@ -156,17 +202,28 @@ class PriorityQueue:
     def is_empty(self) -> bool:
         return len(self._data) == 0
 
-    @staticmethod
-    def is_full() -> bool:
-        return False
+    def is_full(self) -> bool:
+        if self._capacity is None:
+            return False
+        return len(self._data) >= self._capacity
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def to_list(self) -> List[Any]:
+        """Retorna os elementos na ordem atual de prioridade (frente -> fundo)."""
+        resultado: List[Any] = []
+        for item in self._data:
+            resultado.append(item.get_data())
+        return resultado
 
 
 class BinarySearchTree:
     class Node:
         def __init__(self, value: Any):
             self.value = value
-            self.left: Optional[BinarySearchTree.Node] = None
-            self.right: Optional[BinarySearchTree.Node] = None
+            self.left: Optional["BinarySearchTree.Node"] = None
+            self.right: Optional["BinarySearchTree.Node"] = None
 
     def __init__(self):
         self.root: Optional[BinarySearchTree.Node] = None
@@ -259,6 +316,3 @@ class BinaryHeap:
 
             self._data[idx], self._data[smallest] = self._data[smallest], self._data[idx]
             idx = smallest
-
-
-
