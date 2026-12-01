@@ -40,4 +40,4 @@ zing-card-lanches/
 
 - **Bruno:** Modelagem de domínio (`Carta`, `Jogador`, exceções), interface de terminal (`main.py`), retomada das estruturas do semestre e fechamento técnico.
 - **Samuel:** Refinamento e correção de bugs em `data_structures.py`, motor de combate, critério de iniciativa e implementações recursivas (`combat.py`).
-- **Pedro:** Implementação manual de `Insertion Sort` e `Merge Sort` estáveis (`sorting.py`), análise de estabilidade e integração da partida com `CircularQueue`, `Stack` e `dict` (`game.py`).
+- **Pedro:** Implementação manual de `Insertion Sort` e `Merge Sort` estáveis (`sorting.py`), análise de estabilidade e integração da partida com `CircularQueue`, `Stack` e `dict` (`game.py`). 
